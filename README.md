@@ -79,7 +79,6 @@ chest_xray/
 
 # Project Architecture
 
-```
 
 ```
                Chest X-Ray Image
@@ -93,7 +92,6 @@ chest_xray/
       ┌────────────────┴────────────────┐
       │                                 │
       ▼                                 ▼
-```
 
 EfficientNet-B0                 Swin Transformer Tiny
 (CNN Branch)                   (Transformer Branch)
