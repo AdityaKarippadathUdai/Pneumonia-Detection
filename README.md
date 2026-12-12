@@ -1,617 +1,620 @@
+<div align="center">
 
-# Hybrid EfficientNet-B0 + Swin Transformer for Pneumonia Detection from Chest X-Ray Images
+# 🫁 HYBRID PNEUMONIA DETECTION
 
-## Overview
+### Explainable Chest X-Ray Classification
 
-This project presents a **hybrid deep learning framework** for automatic pneumonia detection using chest X-ray images. The proposed architecture combines the strengths of a **Convolutional Neural Network (EfficientNet-B0)** and a **Vision Transformer (Swin Transformer Tiny)** to improve feature extraction and classification performance.
+**Powered by EfficientNet-B0 + Swin Transformer Tiny**
 
-The CNN branch specializes in learning local visual patterns such as lung opacities, infiltrates, and texture variations, while the Swin Transformer captures long-range contextual dependencies through hierarchical self-attention. By fusing features extracted from both models, the hybrid architecture achieves more robust and accurate pneumonia classification.
 
-In addition to classification, the project incorporates multiple Explainable AI (XAI) techniques, including **Grad-CAM**, **SHAP**, and **LIME**, to provide interpretable visual explanations of model predictions.
+**A hybrid CNN–Transformer research framework for classifying chest X-ray images as NORMAL or PNEUMONIA, with visual explanations using Grad-CAM, SHAP, and LIME.**
 
----
+![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-ee4c2c?logo=pytorch&logoColor=white)
+![Architecture](https://img.shields.io/badge/Architecture-EfficientNet--B0%20%2B%20Swin-7c3aed)
+![Task](https://img.shields.io/badge/Task-Binary%20Classification-0891b2)
+![XAI](https://img.shields.io/badge/XAI-Grad--CAM%20%7C%20SHAP%20%7C%20LIME-16a34a)
+![Status](https://img.shields.io/badge/Status-Research%20Project-orange)
 
-# Features
+[Overview](#-overview) •
+[Architecture](#-live-architecture) •
+[Explainable AI](#-explainable-ai) •
+[Training](#-training-configuration) •
+[Setup](#-setup-and-execution)
 
-- Hybrid CNN + Transformer architecture
-- EfficientNet-B0 pretrained on ImageNet
-- Swin Transformer Tiny pretrained on ImageNet
-- Binary classification:
-  - Normal
-  - Pneumonia
-- Data augmentation using Albumentations
-- Mixed Precision (AMP) training
-- AdamW optimizer
-- Cosine Annealing Learning Rate Scheduler
-- Early Stopping
-- Automatic Best Model Checkpoint
-- Training History Logging
-- Confusion Matrix
-- ROC Curve
-- Classification Report
-- Explainable AI:
-  - Grad-CAM
-  - SHAP
-  - LIME
+</div>
 
 ---
 
-# Dataset
+## 📌 Overview
 
-Dataset:
+This project presents a hybrid deep learning framework for pneumonia detection from chest X-ray images. It combines two complementary image-encoding approaches:
 
-**Chest X-Ray Images (Pneumonia)**
+- **EfficientNet-B0:** A convolutional neural network (CNN) branch designed to learn local visual patterns, textures, and spatial details.
+- **Swin Transformer Tiny:** A hierarchical vision transformer branch designed to learn contextual relationships and attention-based representations.
 
-https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia
+The feature vectors from both branches are concatenated and passed through a fully connected classification head to produce a binary prediction.
 
-The dataset contains pediatric chest X-ray images categorized into two classes.
+### Classification Classes
 
+| Class | Meaning |
+|---|---|
+| 🟢 NORMAL | The model assigns the image to the normal class. |
+| 🔴 PNEUMONIA | The model assigns the image to the pneumonia class. |
+
+The project also explores Explainable AI (XAI) through Grad-CAM, SHAP, and LIME to help inspect the image regions and features that influence individual model predictions.
+
+> ⚠️ **Research and educational use only.** This project is not a medical device and must not be used as a substitute for clinical assessment, radiologist interpretation, or professional medical advice. A model output is not a confirmed diagnosis.
+
+---
+
+## ✨ Key Features
+
+- 🧠 Hybrid CNN + Vision Transformer architecture.
+- 🏗️ EfficientNet-B0 pretrained on ImageNet.
+- 🔎 Swin Transformer Tiny pretrained on ImageNet.
+- 🔗 Feature concatenation and fully connected classification head.
+- 🩻 Binary chest X-ray classification: NORMAL / PNEUMONIA.
+- 🧪 Image augmentation using Albumentations.
+- ⚡ Automatic Mixed Precision (AMP) training.
+- 🎯 AdamW optimizer and cosine annealing learning-rate scheduler.
+- 🛑 Early stopping with patience of 5 epochs.
+- 💾 Automatic best-model checkpointing.
+- 📈 Training-history logging and learning curves.
+- 📊 Confusion matrix, ROC curve, and classification report.
+- 🧩 Explainability using Grad-CAM, SHAP, and LIME.
+
+---
+
+## 🖥️ Live Architecture
+
+The animated diagram below represents the major stages of the hybrid workflow.
+
+The SVG is a self-contained visual overview; it does not execute the trained model or perform inference inside GitHub.
+
+<p align="center">
+  <img src="Assets/pneumonia-detection-live.svg" alt="Animated architecture of the hybrid pneumonia detection model" width="100%">
+</p>
+
+### 🔄 End-to-End Workflow
+
+```text
+                  🩻 Chest X-ray Image
+                           |
+                           v
+                 🧰 Image Preprocessing
+                           |
+                           v
+                  🧪 Data Augmentation
+                           |
+              +------------+------------+
+              |                         |
+              v                         v
+       🧠 EfficientNet-B0       🔭 Swin Transformer Tiny
+          CNN Branch               Transformer Branch
+              |                         |
+              v                         v
+        1280-D Features           768-D Features
+              |                         |
+              +------------+------------+
+                           |
+                           v
+                  🔗 Feature Concatenation
+                         2048-D
+                           |
+                           v
+                 🧮 Fully Connected Head
+                           |
+                           v
+                  ⚖️ Binary Classification
+                     /             \
+                    v               v
+                 NORMAL         PNEUMONIA
+                           |
+                           v
+                   🧩 XAI Explanations
+                 Grad-CAM | SHAP | LIME
 ```
 
-NORMAL
-PNEUMONIA
+---
 
+## 🧠 Hybrid Network Design
+
+### 1. CNN Branch — EfficientNet-B0
+
+EfficientNet-B0 is used to learn local image representations, including:
+
+- Local visual patterns and edges.
+- Texture variations.
+- Spatial details and feature combinations.
+- Patterns that may be relevant to lung opacity or infiltrates.
+
+**Feature representation:** 1280 dimensions.
+
+### 2. Transformer Branch — Swin Transformer Tiny
+
+Swin Transformer Tiny provides a complementary representation through:
+
+- Hierarchical visual features.
+- Contextual relationships across image regions.
+- Window-based self-attention representations.
+- Long-range contextual information.
+
+**Feature representation:** 768 dimensions.
+
+### 3. Feature Fusion
+
+The feature vectors from both branches are concatenated.
+
+```text
+EfficientNet-B0 output        = 1280 features
+Swin Transformer Tiny output  =  768 features
+                               ----------------
+Fused representation         = 2048 features
 ```
 
-Directory Structure
+The resulting 2048-dimensional feature vector is passed to the classification head.
 
+### 4. Classification Head
+
+The described classification head follows this sequence:
+
+```text
+Fused 2048-dimensional feature vector
+                 |
+                 v
+               Linear
+                 |
+                 v
+             BatchNorm
+                 |
+                 v
+                ReLU
+                 |
+                 v
+              Dropout
+                 |
+                 v
+               Linear
+                 |
+                 v
+             BatchNorm
+                 |
+                 v
+                ReLU
+                 |
+                 v
+              Dropout
+                 |
+                 v
+            Output Layer
+                 |
+                 v
+         NORMAL / PNEUMONIA
 ```
 
+---
+
+## 🗂️ Dataset
+
+**Dataset:** Chest X-Ray Images (Pneumonia) by Paul Mooney.
+
+🔗 [Open the dataset on Kaggle](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia)
+
+The dataset contains pediatric chest X-ray images organized into two categories:
+
+- NORMAL
+- PNEUMONIA
+
+### 📁 Expected Dataset Structure
+
+```text
 chest_xray/
-
 │
-
 ├── train/
-│     ├── NORMAL/
-│     └── PNEUMONIA/
+│   ├── NORMAL/
+│   └── PNEUMONIA/
 │
 ├── val/
-│     ├── NORMAL/
-│     └── PNEUMONIA/
+│   ├── NORMAL/
+│   └── PNEUMONIA/
 │
 └── test/
-├── NORMAL/
-└── PNEUMONIA/
-
+    ├── NORMAL/
+    └── PNEUMONIA/
 ```
+
+The training, validation, and test folders are maintained as separate dataset splits.
+
+Use the test split for final evaluation rather than model selection.
 
 ---
 
-# Project Architecture
+## 🧪 Image Preprocessing and Augmentation
 
+The model uses an input image size of **224 × 224**.
 
-```
-               Chest X-Ray Image
-                       │
-                       ▼
-            Image Preprocessing
-                       │
-                       ▼
-              Data Augmentation
-                       │
-      ┌────────────────┴────────────────┐
-      │                                 │
-      ▼                                 ▼
+The described preprocessing and augmentation operations include:
 
-EfficientNet-B0                 Swin Transformer Tiny
-(CNN Branch)                   (Transformer Branch)
-│                                 │
-▼                                 ▼
-Feature Vector                  Feature Vector
-│                                 │
-└──────────────┬──────────────────┘
-▼
-Feature Concatenation
-▼
-Fully Connected Layers
-▼
-Binary Classification
-▼
-Normal                Pneumonia
+| Operation | Purpose |
+|---|---|
+| Resize | Standardizes image dimensions. |
+| Horizontal Flip | Introduces horizontal variation during training. |
+| Rotation | Adds orientation variation. |
+| Shift and Scale | Varies image positioning and scale. |
+| Random Brightness | Varies image intensity. |
+| Random Contrast | Varies image contrast. |
+| Gaussian Blur | Introduces mild blur variation. |
+| Normalization | Scales image values for model input. |
 
-```
+**Augmentation Library:** Albumentations.
+
+> Augmentation should be applied to training data only. Validation and test preprocessing should remain consistent and should not introduce random training-time transformations.
 
 ---
 
-# Hybrid Network
+## ⚙️ Training Configuration
 
-## CNN Branch
+The following configuration reflects the project details supplied for this README.
 
-EfficientNet-B0 is responsible for:
+| Parameter | Configuration |
+|---|---|
+| Input Image Size | 224 × 224 |
+| Batch Size | 32 |
+| Epochs | 25 |
+| Optimizer | AdamW |
+| Learning Rate | 1e-4 |
+| Weight Decay | 1e-4 |
+| Loss Function | BCEWithLogitsLoss |
+| LR Scheduler | CosineAnnealingLR |
+| Mixed Precision | Enabled (AMP) |
+| Early Stopping Patience | 5 |
+| Pretrained Weights | ImageNet |
 
-- Learning local features
-- Edge detection
-- Texture representation
-- Lesion extraction
-- Lung opacity localization
+### 🚀 Training Techniques
 
-Output Feature Size
-
-```
-
-1280
-
-```
-
----
-
-## Transformer Branch
-
-Swin Transformer Tiny learns
-
-- Global relationships
-- Hierarchical representations
-- Long-range contextual information
-- Self-attention features
-
-Output Feature Size
-
-```
-
-768
-
-```
+- **AdamW:** Optimizer used for parameter updates with decoupled weight decay.
+- **CosineAnnealingLR:** Learning-rate scheduling over training.
+- **Automatic Mixed Precision:** Enables mixed-precision operations where supported.
+- **Early Stopping:** Configured with a patience of five epochs.
+- **Best Checkpoint:** Saves the best-performing model checkpoint according to the notebook's selection criterion.
+- **Training History:** Records training and validation progress.
 
 ---
 
-## Feature Fusion
+## 📊 Evaluation
 
-The extracted features are concatenated.
+The project evaluates the classifier using the following metrics:
 
-```
+| Metric | Description |
+|---|---|
+| Accuracy | Overall fraction of correct predictions. |
+| Precision | Fraction of positive predictions that are correct. |
+| Recall | Fraction of actual positive cases identified. |
+| F1-Score | Harmonic mean of precision and recall. |
+| ROC-AUC | Measures discrimination across classification thresholds. |
+| Confusion Matrix | Displays correct and incorrect predictions by class. |
+| Classification Report | Provides per-class precision, recall, and F1-score. |
 
-1280 + 768 = 2048 Features
+### 📈 Training and Evaluation Plots
 
-```
+The training workflow can generate:
 
-The fused representation is passed through
+- Training loss.
+- Validation loss.
+- Training accuracy.
+- Validation accuracy.
+- Learning-rate curve.
+- Accuracy curve.
+- Loss curve.
+- Confusion matrix.
+- ROC curve.
 
-```
-
-Linear
-↓
-
-BatchNorm
-
-↓
-
-ReLU
-
-↓
-
-Dropout
-
-↓
-
-Linear
-
-↓
-
-BatchNorm
-
-↓
-
-ReLU
-
-↓
-
-Dropout
-
-↓
-
-Output Layer
-
-```
+> 📌 **Results Reporting:** Add actual measured scores and plots from your completed evaluation run here. No accuracy, precision, recall, F1-score, or ROC-AUC values are stated because no numerical results were provided in the project description. Do not insert estimated or fabricated metrics.
 
 ---
 
-# Data Augmentation
+## 🧩 Explainable AI
 
-Training images undergo
+The project includes three complementary explanation methods.
 
-- Resize
-- Horizontal Flip
-- Rotation
-- Shift
-- Scale
-- Random Brightness
-- Random Contrast
-- Gaussian Blur
-- Normalization
+These visualizations are intended to support model inspection; they do not prove that the model is reasoning clinically correctly.
 
-Libraries Used
+### 🔥 Grad-CAM
 
-```
+Gradient-weighted Class Activation Mapping (Grad-CAM) creates a heatmap indicating image regions associated with a CNN prediction.
 
-Albumentations
+**Expected Project Output:**
 
-```
-
----
-
-# Training Configuration
-
-Image Size
-
-```
-
-224 × 224
-
-```
-
-Batch Size
-
-```
-
-32
-
-```
-
-Optimizer
-
-```
-
-AdamW
-
-```
-
-Learning Rate
-
-```
-
-1e-4
-
-```
-
-Weight Decay
-
-```
-
-1e-4
-
-```
-
-Loss Function
-
-```
-
-BCEWithLogitsLoss
-
-```
-
-Learning Rate Scheduler
-
-```
-
-CosineAnnealingLR
-
-```
-
-Mixed Precision
-
-```
-
-Enabled
-
-```
-
-Early Stopping
-
-```
-
-Patience = 5
-
-```
-
-Epochs
-
-```
-
-25
-
-```
-
----
-
-# Evaluation Metrics
-
-The model is evaluated using
-
-- Accuracy
-- Precision
-- Recall
-- F1 Score
-- ROC-AUC
-- Confusion Matrix
-- Classification Report
-
----
-
-# Explainable AI
-
-## Grad-CAM
-
-Grad-CAM visualizes the important lung regions influencing the CNN branch's prediction.
-
-Outputs
-
-- Heatmap
-- Overlay on Chest X-Ray
-
----
-
-## SHAP
-
-SHAP explains how different image regions contribute positively or negatively toward the final prediction.
-
-Outputs
-
-- Feature Attribution
-- Pixel Importance
-
----
-
-## LIME
-
-LIME explains individual predictions using superpixel perturbations.
-
-Outputs
-
-- Local Explanation
-- Superpixel Visualization
-
----
-
-# Training Outputs
-
-During training the following are generated
-
-```
-
-Training Loss
-
-Validation Loss
-
-Training Accuracy
-
-Validation Accuracy
-
-Learning Rate
-
-```
-
-Plots include
-
-- Accuracy Curve
-- Loss Curve
-- Learning Rate Curve
-
----
-
-# Saved Models
-
-Best Model
-
-```
-
-best_hybrid_model.pth
-
-```
-
-Final Model
-
-```
-
-hybrid_effnet_swin_final.pth
-
-```
-
-Training History
-
-```
-
-training_history.csv
-
-```
-
-Grad-CAM Output
-
-```
-
+```text
 gradcam_result.png
-
 ```
 
-LIME Output
+**Purpose:**
 
-```
+Inspect a heatmap overlay on the chest X-ray to see which regions contributed to the CNN branch's activation for a selected class.
 
-lime_explanation.png
+### 🧬 SHAP
 
-```
+SHapley Additive exPlanations (SHAP) attributes a model output to input features.
 
-SHAP Output
+**Expected Project Output:**
 
-```
-
+```text
 shap_explanation.png
+```
 
+**Purpose:**
+
+Inspect feature or image-region attributions to understand which parts of an input contribute toward a prediction.
+
+### 🧪 LIME
+
+Local Interpretable Model-agnostic Explanations (LIME) explains an individual prediction by perturbing interpretable parts of the input.
+
+**Expected Project Output:**
+
+```text
+lime_explanation.png
+```
+
+**Purpose:**
+
+Inspect superpixel-based local explanations for an individual chest X-ray.
+
+### 🖼️ Explanation Gallery
+
+When the generated images are committed to the repository, they can be displayed here.
+
+| Grad-CAM | SHAP | LIME |
+|---|---|---|
+| ![Grad-CAM](outputs/gradcam_result.png) | ![SHAP](outputs/shap_explanation.png) | ![LIME](outputs/lime_explanation.png) |
+
+> If your repository stores these images under different paths or filenames, update the links above to match the actual files.
+
+---
+
+## 💾 Saved Models and Artifacts
+
+The project description identifies the following model and output files:
+
+| File | Description |
+|---|---|
+| `best_hybrid_model.pth` | Best model checkpoint. |
+| `hybrid_effnet_swin_final.pth` | Final model checkpoint. |
+| `training_history.csv` | Training history. |
+| `gradcam_result.png` | Grad-CAM visualization. |
+| `shap_explanation.png` | SHAP explanation. |
+| `lime_explanation.png` | LIME explanation. |
+
+### 📊 Training and Evaluation Outputs
+
+Additional training and evaluation plots may include:
+
+```text
+accuracy.png
+loss.png
+confusion_matrix.png
+roc_curve.png
 ```
 
 ---
 
-# Project Directory
+## 🧱 Project Structure
 
-```
+The following is the logical project layout described for this project.
 
+```text
 Hybrid-Pneumonia-Detection/
-
 │
-
+├── Assets/
+│   └── pneumonia-detection-live.svg
+│
 ├── notebooks/
-│     └── Hybrid_Pneumonia.ipynb
+│   └── Hybrid_Pneumonia.ipynb
 │
 ├── models/
-│     ├── best_hybrid_model.pth
-│     └── hybrid_effnet_swin_final.pth
+│   ├── best_hybrid_model.pth
+│   └── hybrid_effnet_swin_final.pth
 │
 ├── outputs/
-│     ├── accuracy.png
-│     ├── loss.png
-│     ├── confusion_matrix.png
-│     ├── roc_curve.png
-│     ├── gradcam_result.png
-│     ├── shap_explanation.png
-│     └── lime_explanation.png
+│   ├── accuracy.png
+│   ├── loss.png
+│   ├── confusion_matrix.png
+│   ├── roc_curve.png
+│   ├── gradcam_result.png
+│   ├── shap_explanation.png
+│   └── lime_explanation.png
 │
 ├── dataset/
 │
 ├── requirements.txt
-│
 ├── README.md
-│
 └── LICENSE
+```
 
-````
+> Adjust the paths if the checked-in repository uses a different structure.
 
 ---
 
-# Installation
+## 🛠️ Tech Stack
 
-Clone the repository
+| Area | Tools / Libraries |
+|---|---|
+| Programming Language | Python |
+| Deep Learning | PyTorch, TorchVision |
+| Model Ecosystem | TIMM |
+| Image Augmentation | Albumentations |
+| Numerical Computing | NumPy |
+| Data Handling | Pandas |
+| Visualization | Matplotlib |
+| Image Processing | OpenCV |
+| Evaluation | Scikit-learn |
+| CNN Explanation | Grad-CAM |
+| Feature Attribution | SHAP |
+| Local Explanation | LIME |
+| Progress Display | TQDM |
+
+---
+
+## 💻 Setup and Execution
+
+### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
-````
-
-Move into the project directory
-
-```bash
-cd Hybrid-Pneumonia-Detection
+git clone https://github.com/AdityaKarippadathUdai/Pneumonia-Detection.git
 ```
 
-Install dependencies
+### 2. Open the Project Directory
+
+```bash
+cd Pneumonia-Detection
+```
+
+### 3. Create and Activate a Virtual Environment
+
+Creating a virtual environment is recommended.
+
+**Windows:**
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+**macOS / Linux:**
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+### 4. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
+Use a PyTorch installation compatible with your Python version and hardware.
 
-# Running the Notebook
+If the requirements file does not pin a compatible PyTorch build, follow the official [PyTorch installation guide](https://pytorch.org/get-started/locally/).
 
-Open the notebook
+### 5. Prepare the Dataset
 
-```
-Hybrid_Pneumonia.ipynb
-```
+Download the [Chest X-Ray Images (Pneumonia) dataset](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia) and arrange it according to the dataset structure described above.
 
-Run all cells sequentially.
+Update notebook paths if your local dataset directory differs.
 
-The notebook performs
+### 6. Run the Notebook
 
-1. Data Loading
-2. Data Augmentation
-3. Model Creation
-4. Training
-5. Evaluation
-6. Explainability
-7. Model Saving
+Open the following notebook:
 
----
-
-# Requirements
-
-Main Libraries
-
-```
-Python
-
-PyTorch
-
-TorchVision
-
-TIMM
-
-Albumentations
-
-NumPy
-
-Pandas
-
-Matplotlib
-
-Scikit-Learn
-
-OpenCV
-
-Grad-CAM
-
-SHAP
-
-LIME
-
-TQDM
+```text
+notebooks/Hybrid_Pneumonia.ipynb
 ```
 
----
+Run the notebook cells in sequence.
 
-# Future Improvements
+The described workflow covers:
 
-* Multi-class chest disease classification
-* Chest X-ray segmentation before classification
-* Self-supervised pretraining
-* Knowledge Distillation
-* Ensemble learning
-* Quantization for edge deployment
-* TensorRT optimization
-* ONNX export
-* Web application deployment
-* Mobile deployment
+1. Dataset loading.
+2. Image preprocessing and augmentation.
+3. Hybrid model creation.
+4. Model training.
+5. Validation and evaluation.
+6. Explainability analysis.
+7. Model and output saving.
 
----
-
-# Acknowledgements
-
-Dataset
-
-Paul Mooney
-
-Chest X-Ray Images (Pneumonia)
-
-https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia
-
-Pretrained Models
-
-* EfficientNet
-* Swin Transformer
-
-Frameworks
-
-* PyTorch
-* TIMM
-* Albumentations
-* SHAP
-* LIME
-* Grad-CAM
+> ⚠️ Exact notebook cell order, command-line entry points, and inference interfaces should be checked against the current repository implementation.
 
 ---
 
-# License
+## 📦 Main Dependencies
+
+The project description lists the following main libraries:
+
+- Python
+- PyTorch
+- TorchVision
+- TIMM
+- Albumentations
+- NumPy
+- Pandas
+- Matplotlib
+- Scikit-learn
+- OpenCV
+- Grad-CAM
+- SHAP
+- LIME
+- TQDM
+
+The `requirements.txt` file should remain the source of truth for installable package names and compatible versions.
+
+---
+
+## 🔮 Future Improvements
+
+Potential extensions identified for the project include:
+
+- 🩺 Multi-class chest disease classification.
+- 🫁 Lung segmentation before classification.
+- 🧠 Self-supervised pretraining.
+- 🎓 Knowledge distillation.
+- 🔗 Ensemble learning.
+- 📱 Mobile deployment.
+- ⚡ Quantization for edge deployment.
+- 🚀 TensorRT optimization.
+- 📦 ONNX export.
+- 🌐 Web application deployment.
+
+---
+
+## 🙏 Acknowledgements
+
+- **Dataset:** Paul Mooney — Chest X-Ray Images (Pneumonia) on Kaggle.
+- **Pretrained Model Families:** EfficientNet and Swin Transformer.
+- **Deep Learning Framework:** PyTorch.
+- **Model Ecosystem:** TIMM.
+- **Image Augmentation:** Albumentations.
+- **Explainability Tools:** Grad-CAM, SHAP, and LIME.
+
+Please review the licenses and usage terms for the dataset, pretrained weights, and third-party libraries before redistribution or commercial use.
+
+---
+
+## 📚 Citation
+
+If you use or refer to this project in academic work, the following project title can be used as a descriptive citation:
+
+**Hybrid EfficientNet-B0 and Swin Transformer for Explainable Pneumonia Detection from Chest X-Ray Images using Deep Learning and Explainable AI.**
+
+Add formal author, institution, publication, and year details if a citable paper or report becomes available.
+
+---
+
+## ⚖️ License and Disclaimer
 
 This project is intended for academic and research purposes.
 
-Please refer to the original dataset license and the licenses of the pretrained models before using this project for commercial applications.
+Refer to the repository's `LICENSE`, dataset terms, and licenses of all pretrained models and dependencies before reuse.
+
+### Medical Disclaimer
+
+The classifier is an experimental research system. Its outputs may be incorrect, biased, or unreliable outside the data and evaluation conditions used during development.
+
+It is not intended for diagnosis, screening, triage, or treatment decisions.
+
+Clinical decisions must be made by qualified healthcare professionals using appropriate medical evidence.
 
 ---
 
-# Citation
+<div align="center">
 
-If you use this project in your research, please cite:
+### 🫁 Hybrid Learning · 🔍 Explainable AI · 📊 Responsible Evaluation
 
-```
-Hybrid EfficientNet-B0 and Swin Transformer for Explainable Pneumonia Detection from Chest X-Ray Images using Deep Learning and Explainable AI.
-```
+**Built for learning, experimentation, and research in medical image analysis.**
 
+⭐ If you find this project useful, consider starring the repository.
 
+</div>
 
